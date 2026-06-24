@@ -1,10 +1,11 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import axios from "axios";
 import { CreditCard, Loader2, CheckCircle, AlertTriangle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
-function BillingPage() {
+// 1. This component safely handles the searchParams inside a Suspense context
+function BillingContent() {
   const [loading, setLoading] = useState(false);
   const searchParams = useSearchParams();
   
@@ -14,12 +15,9 @@ function BillingPage() {
   const handleBkashCheckout = async () => {
     try {
       setLoading(true);
-
-      // Call your newly created backend create-payment API route
       const response = await axios.post("/api/bkash/create");
 
       if (response.data?.success && response.data?.url) {
-        // Hand off control directly to the secure bKash simulator viewport frame
         window.location.href = response.data.url;
       } else {
         alert("bKash gateway setup failed. Check server log output.");
@@ -83,4 +81,15 @@ function BillingPage() {
   );
 }
 
-export default BillingPage;
+// 2. The default export that Next.js targets, wrapping everything in Suspense
+export default function BillingPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="animate-spin text-purple-600" size={32} />
+      </div>
+    }>
+      <BillingContent />
+    </Suspense>
+  );
+}
