@@ -22,7 +22,7 @@ import {
   CreditCard,
   Video,
   User,
-  Lock, // 🍏 Added Lock Icon
+  Lock, // Added Lock Icon
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import AddNewCourseDialog from "./AddNewCourseDialog";
@@ -33,7 +33,7 @@ const SideBarOptions = [
   { title: "Explore courses", icon: Compass }, //, path: "/workspace/explore"
   { title: "AI tools", icon: PencilRuler }, //, path: "/workspace/ai-tools"
   { title: "Billing", icon: CreditCard, path: "/workspace/billing" },
-  { title: "Tutorials", icon: Video, path: "/workspace/tutorials", requiresAccess: true }, // 🍏 Flagged feature
+  { title: "Tutorials", icon: Video, path: "/workspace/tutorials", requiresAccess: true }, // Flagged feature
   { title: "Profile", icon: User, path: "/workspace/profile" },
 ];
 
@@ -63,20 +63,20 @@ function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="p-4">
+      <SidebarHeader className="p-4 sm:p-5 flex items-center sm:items-start">
         <Image 
           src="/logo.svg" 
           alt="logo" 
           width={130} 
           height={120} 
-          style={{ height: 'auto' }} 
+          className="w-28 sm:w-[130px] h-auto"
         />
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
+        <SidebarGroup className="px-3 sm:px-4">
           <AddNewCourseDialog>
-            <div className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium py-2 px-4 rounded-md transition-colors text-center cursor-pointer shadow-sm">
+            <div className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium py-2.5 sm:py-2 px-4 rounded-md transition-colors text-center cursor-pointer shadow-sm">
               Create New Course
             </div>
           </AddNewCourseDialog>
@@ -102,17 +102,18 @@ function AppSidebar() {
                           router.push(item.path);
                         }
                       }}
-                      className={`flex items-center justify-between gap-3 text-sm px-3 py-2 rounded-md transition w-full
+                      // Added py-3 for mobile touch targets, py-2 for desktop. Added overflow handling.
+                      className={`flex items-center justify-between gap-3 text-sm px-3 py-3 sm:py-2 rounded-md transition w-full group
                         ${isActive ? "bg-purple-50 text-primary font-medium" : "hover:bg-gray-100"}
                         ${isLocked ? "opacity-60 cursor-not-allowed text-gray-400 hover:bg-transparent" : ""}`}
                     >
-                      <div className="flex items-center gap-3">
-                        <item.icon className="w-5 h-5" />
-                        <span>{item.title}</span>
+                      <div className="flex items-center gap-3 overflow-hidden">
+                        <item.icon className="w-5 h-5 shrink-0" />
+                        <span className="truncate">{item.title}</span>
                       </div>
                       
                       {/* Show lock badge if user doesn't possess authorization parameters */}
-                      {isLocked && <Lock className="w-4 h-4 text-amber-500" />}
+                      {isLocked && <Lock className="w-4 h-4 shrink-0 text-amber-500" />}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );

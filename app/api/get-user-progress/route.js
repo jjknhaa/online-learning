@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/config/db";
 import { courseProgressTable, coursesTable } from "@/config/schema";
-import { currentUser } from "@clerk/nextjs/server"; // 🍏 Use currentUser for full profile retrieval
+import { currentUser } from "@clerk/nextjs/server"; //Use currentUser for full profile retrieval
 import { eq, and } from "drizzle-orm";
 
 export async function GET(req) {
@@ -17,11 +17,11 @@ export async function GET(req) {
     const userEmail = user.primaryEmailAddress?.emailAddress || "";
 
     if (!userEmail) {
-      console.error("❌ Clerk Error: No primary email found for authenticated user ID:", user.id);
+      console.error(" Clerk Error: No primary email found for authenticated user ID:", user.id);
       return NextResponse.json({ success: false, error: "No email address linked to this profile account." }, { status: 400 });
     }
 
-    console.log(`📡 Fetching synchronized records for email: ${userEmail}`);
+    console.log(`Fetching synchronized records for email: ${userEmail}`);
 
     // 2. Query the PostgreSQL database using Drizzle
     const userCourses = await db
@@ -34,7 +34,7 @@ export async function GET(req) {
         courseProgressTable,
         and(
           eq(courseProgressTable.courseId, coursesTable.cid),
-          eq(courseProgressTable.userId, userEmail) // Matches your exam submit identification strategy
+          eq(courseProgressTable.userId, userEmail) // Matches exam submit identification strategy
         )
       )
       .where(eq(coursesTable.userEmail, userEmail));
@@ -61,7 +61,7 @@ export async function GET(req) {
 
     return NextResponse.json({ success: true, courses: updatedCourses });
   } catch (error) {
-    console.error("🔥 Error running unified progress lookup wrapper query:", error);
+    console.error(" Error running unified progress lookup wrapper query:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

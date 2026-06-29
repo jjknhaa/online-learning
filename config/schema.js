@@ -15,7 +15,7 @@ export const usersTable = pgTable("users", {
   name: varchar({ length: 255 }).notNull(),
   email: varchar({ length: 255 }).notNull().unique(),
   subscriptionId: varchar(),
-  role: varchar({ length: 50 }).default('student').notNull() // 🍏 Handles permissions ('student' | 'teacher')
+  role: varchar({ length: 50 }).default('student').notNull() 
 });
 
 // 2. Courses Table

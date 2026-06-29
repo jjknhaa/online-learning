@@ -37,27 +37,30 @@ function MyCourses() {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    // Adjusted container padding for mobile
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto">
       {/* Header Section */}
-      <div className="flex flex-col gap-1 mb-8">
-        <h1 className="text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
+      <div className="flex flex-col gap-1 mb-6 sm:mb-8">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
           {/* Layout Logo / Header Icon Optimized with priority loading fallback */}
-          <GraduationCap className="text-purple-600" size={28} /> My Learning Journey
+          <GraduationCap className="text-purple-600 w-6 h-6 sm:w-7 sm:h-7" /> My Learning Journey
         </h1>
-        <p className="text-sm text-gray-500">Track your courses, overall progress, and certification milestones.</p>
+        <p className="text-xs sm:text-sm text-gray-500">Track your courses, overall progress, and certification milestones.</p>
       </div>
 
       {/* Empty State vs Course Grid Rendering */}
       {courses.length === 0 ? (
-        <div className="flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-12 bg-gray-50/50 text-center">
-          <BookOpen className="text-gray-300 mb-3" size={48} />
-          <h3 className="font-semibold text-gray-700 text-base">No courses found</h3>
-          <p className="text-sm text-gray-400 max-w-xs mt-1">
+        // Reduced padding for mobile
+        <div className="flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-8 sm:p-12 bg-gray-50/50 text-center">
+          <BookOpen className="text-gray-300 mb-3 w-10 h-10 sm:w-12 sm:h-12" />
+          <h3 className="font-semibold text-gray-700 text-sm sm:text-base">No courses found</h3>
+          <p className="text-xs sm:text-sm text-gray-400 max-w-xs mt-1">
             Generate your first AI-customized learning track from the sidebar to get started!
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        // Adjusted grid gap for tighter mobile layout
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {courses.map((item, index) => {
             // Calculate relative progress values safely
             const score = Number(item.examScore);
@@ -72,46 +75,46 @@ function MyCourses() {
                 className="group bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden cursor-pointer hover:shadow-md hover:border-purple-100 transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
-                  {/* Course Banner */}
-                  <div className="relative w-full h-40 bg-gray-100 overflow-hidden">
+                  {/* Course Banner - slightly shorter on mobile */}
+                  <div className="relative w-full h-36 sm:h-40 bg-gray-100 overflow-hidden">
                     <Image 
                       src={item.bannerUrl || '/placeholder-banner.png'} 
                       alt={item.name || 'Course Banner'} 
                       fill 
-                      // 🍏 FIXES: "fill but missing sizes prop" warning by allocating dynamic viewport buckets
+                      // "fill but missing sizes prop" warning by allocating dynamic viewport buckets
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      // 🍏 FIXES: LCP layout image speed by setting eager/priority loading on the first row of items
+                      // LCP layout image speed by setting eager/priority loading on the first row of items
                       priority={index < 3}
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                    <span className="absolute top-3 right-3 text-xs font-bold px-2 py-1 bg-white/90 backdrop-blur-sm text-gray-700 rounded-md shadow-sm capitalize z-10">
+                    <span className="absolute top-3 right-3 text-[10px] sm:text-xs font-bold px-2 py-1 bg-white/90 backdrop-blur-sm text-gray-700 rounded-md shadow-sm capitalize z-10">
                       {item.level}
                     </span>
                   </div>
 
                   {/* Content Details */}
-                  <div className="p-5">
-                    <span className="text-xs font-bold text-purple-600 uppercase tracking-wider bg-purple-50 px-2 py-0.5 rounded-sm">
+                  <div className="p-4 sm:p-5">
+                    <span className="text-[10px] sm:text-xs font-bold text-purple-600 uppercase tracking-wider bg-purple-50 px-2 py-0.5 rounded-sm">
                       {item.category || "General"}
                     </span>
-                    <h2 className="font-bold text-gray-800 text-base mt-2 line-clamp-1 group-hover:text-purple-700 transition-colors">
+                    <h2 className="font-bold text-gray-800 text-sm sm:text-base mt-2 line-clamp-1 group-hover:text-purple-700 transition-colors">
                       {item.name}
                     </h2>
-                    <p className="text-xs text-gray-400 mt-1 line-clamp-2">
+                    <p className="text-[11px] sm:text-xs text-gray-400 mt-1 line-clamp-2">
                       {item.description}
                     </p>
                   </div>
                 </div>
 
                 {/* Progress Panel Section */}
-                <div className="px-5 pb-5 pt-4 border-t border-gray-50 bg-gray-50/30 flex flex-col gap-4">
+                <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 sm:pt-4 border-t border-gray-50 bg-gray-50/30 flex flex-col gap-4">
                   {/* 1. Module Completion Progress Bar */}
                   <div>
-                    <div className="flex justify-between items-center text-xs font-semibold text-gray-600 mb-1.5">
+                    <div className="flex justify-between items-center text-[11px] sm:text-xs font-semibold text-gray-600 mb-1.5">
                       <span>Course Completion</span>
                       <span className="text-purple-600 font-bold">{item.progressPercent || 0}%</span>
                     </div>
-                    <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 sm:h-2 bg-gray-200 rounded-full overflow-hidden">
                       <div 
                         className="h-full bg-gradient-to-r from-purple-500 to-indigo-600 rounded-full transition-all duration-500 ease-out"
                         style={{ width: `${item.progressPercent || 0}%` }}
@@ -121,17 +124,17 @@ function MyCourses() {
 
                   {/* 2. Visual Exam Progress Metric Bar */}
                   <div className="pt-2 border-t border-gray-100/70">
-                    <div className="flex justify-between items-center text-xs font-semibold text-gray-600 mb-1.5">
+                    <div className="flex justify-between items-center text-[11px] sm:text-xs font-semibold text-gray-600 mb-1.5">
                       <span className="flex items-center gap-1">
-                        <Award size={14} className={hasTakenExam ? "text-purple-600" : "text-gray-400"} />
+                        <Award size={14} className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${hasTakenExam ? "text-purple-600" : "text-gray-400"}`} />
                         Exam Score
                       </span>
-                      <span className={`font-bold ${hasTakenExam ? 'text-purple-700' : 'text-gray-400 text-[11px] font-medium'}`}>
+                      <span className={`font-bold ${hasTakenExam ? 'text-purple-700' : 'text-gray-400 text-[10px] sm:text-[11px] font-medium'}`}>
                         {hasTakenExam ? `${score} / ${total}` : 'Not taken'}
                       </span>
                     </div>
 
-                    <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 sm:h-2 bg-gray-200 rounded-full overflow-hidden">
                       <div 
                         className={`h-full rounded-full transition-all duration-500 ease-out ${
                           !hasTakenExam 

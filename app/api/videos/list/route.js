@@ -13,7 +13,7 @@ export async function GET() {
 
     return NextResponse.json({ success: true, data });
   } catch (error) {
-    console.error("❌ Database Video List Fetch Error:", error);
+    console.error("Database Video List Fetch Error:", error);
     return NextResponse.json(
       { success: false, error: "Failed to load tutorials" },
       { status: 500 }

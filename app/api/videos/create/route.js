@@ -35,7 +35,7 @@ export async function POST(req) {
     // Return the clean data record directly back to our UI list state tracking arrays
     return NextResponse.json({ success: true, data: newVideo });
   } catch (error) {
-    console.error("❌ Database Video Creation Error:", error);
+    console.error(" Database Video Creation Error:", error);
     return NextResponse.json(
       { error: "Failed to write asset record to Neon database cluster" },
       { status: 500 }

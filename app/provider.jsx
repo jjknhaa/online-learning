@@ -14,7 +14,7 @@ function Provider({children}){
     }, [user])
 
     const CreateNewUser = async () => {
-        // 🍏 FIXED: Changed './api/user' to an absolute path '/api/user'
+        // Changed './api/user' to an absolute path '/api/user'
         const result = await axios.post('/api/user', {
             name: user?.fullName,
             email: user?.primaryEmailAddress?.emailAddress

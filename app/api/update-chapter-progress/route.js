@@ -66,7 +66,7 @@ export async function POST(req) {
     });
 
   } catch (error) {
-    console.error("❌ Failed to log chapter completions:", error);
+    console.error(" Failed to log chapter completions:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

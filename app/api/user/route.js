@@ -27,7 +27,7 @@ export async function POST(req) {
                 email: email,
             });
 
-            console.log("✅ New user created:", result);
+            console.log(" New user created:", result);
             return NextResponse.json({ 
                 success: true, 
                 message: "User created successfully",
@@ -40,7 +40,7 @@ export async function POST(req) {
         return NextResponse.json(existingUsers[0]);
 
     } catch (error) {
-        console.error("❌ API Error:", error);
+        console.error(" API Error:", error);
         return NextResponse.json({ 
             error: "Internal server error",
             message: error.message 

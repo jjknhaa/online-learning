@@ -33,16 +33,18 @@ async function CourseViewPage({ params, searchParams }) {
   const chapters = courseData?.chapters || [];
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
-      {/* Left-Side Navigation */}
+    /* 📱 ADAPTIVE WRAPPER: Stacks vertically on mobile (flex-col) and switches to horizontal row on desktop (lg:flex-row) */
+    <div className="flex flex-col lg:flex-row lg:h-screen lg:overflow-hidden bg-gray-50">
+      
+      {/* Left-Side/Top Navigation Index Carousel Widget */}
       <ChapterSidebar 
         chapters={chapters} 
         courseId={courseId} 
         activeIdx={activeChapterIndex} 
       />
 
-      {/* Main Screen Content Display */}
-      <main className="flex-1 overflow-y-auto p-8 md:p-12">
+      {/* Main Screen Content Reading Workspace Display Panel */}
+      <main className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-12">
         <ContentDisplay 
           chapter={chapters[activeChapterIndex]} 
           chapterIndex={activeChapterIndex}

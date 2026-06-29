@@ -15,7 +15,7 @@ export async function POST(req) {
     const safePayerReference = userEmail.split("@")[0].replace(/[^a-zA-Z0-9]/g, "").substring(0, 15);
 
     console.log("---------------- bKash Tokenized Handshake ----------------");
-    console.log("📧 Target User Email:", userEmail);
+    console.log(" Target User Email:", userEmail);
 
     // 1. Request dynamic access token from Tokenized Endpoint
     let authResponse;
@@ -34,14 +34,14 @@ export async function POST(req) {
         }
       );
     } catch (authError) {
-      console.error("❌ Tokenized Auth Failed:", authError.response?.data || authError.message);
+      console.error(" Tokenized Auth Failed:", authError.response?.data || authError.message);
       return NextResponse.json({ success: false, error: "Gateway Handshake Blocked" }, { status: 400 });
     }
 
     const idToken = authResponse.data?.id_token;
 
     if (!idToken) {
-      console.error("❌ Token parsed successfully but returned empty body response.", authResponse.data);
+      console.error(" Token parsed successfully but returned empty body response.", authResponse.data);
       return NextResponse.json({ success: false, error: "Empty Access Payload" }, { status: 400 });
     }
 
@@ -66,15 +66,15 @@ export async function POST(req) {
     );
 
     if (paymentResponse.data && paymentResponse.data.bkashURL) {
-      console.log("🍏 Gateway initialized successfully. Redirect URL built:", paymentResponse.data.bkashURL);
+      console.log(" Gateway initialized successfully. Redirect URL built:", paymentResponse.data.bkashURL);
       return NextResponse.json({ success: true, url: paymentResponse.data.bkashURL });
     }
 
-    console.error("❌ Payment confirmation validation error:", paymentResponse.data);
+    console.error(" Payment confirmation validation error:", paymentResponse.data);
     return NextResponse.json({ success: false, error: "Payment initiation structural issue" }, { status: 400 });
 
   } catch (error) {
-    console.error("🔥 Global System Error Exception:", error.message);
+    console.error(" Global System Error Exception:", error.message);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

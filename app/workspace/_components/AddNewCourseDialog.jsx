@@ -78,15 +78,16 @@ function AddNewCourseDialog({ children, refreshData }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      {/* 🍏 FIXED: Removed the invalid asChild prop for clean Base UI execution */}
+      {/* the invalid asChild prop for clean Base UI execution */}
       <DialogTrigger>
         {children}
       </DialogTrigger>
 
-      <DialogContent className="max-w-md w-full">
+      {/* Added max-h and overflow for mobile scrolling, adjusted max-w for small screens */}
+      <DialogContent className="max-w-[95%] sm:max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6">
         <DialogHeader>
           <DialogTitle>Create New Course using AI</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-sm">
             Fill the details below to generate your customized course layout.
           </DialogDescription>
         </DialogHeader>
@@ -100,7 +101,7 @@ function AddNewCourseDialog({ children, refreshData }) {
               onChange={(e) =>
                 onHandleInputChange("name", e.target.value)
               }
-              className="border rounded-md p-2 w-full mt-1 text-sm outline-none focus:ring-1 focus:ring-purple-500"
+              className="border rounded-md p-2 w-full mt-1 text-base sm:text-sm outline-none focus:ring-1 focus:ring-purple-500"
             />
           </div>
 
@@ -111,7 +112,7 @@ function AddNewCourseDialog({ children, refreshData }) {
               onChange={(e) =>
                 onHandleInputChange("description", e.target.value)
               }
-              className="border rounded-md p-2 w-full mt-1 text-sm h-20 resize-none outline-none focus:ring-1 focus:ring-purple-500"
+              className="border rounded-md p-2 w-full mt-1 text-base sm:text-sm h-20 resize-none outline-none focus:ring-1 focus:ring-purple-500"
             />
           </div>
 
@@ -125,7 +126,7 @@ function AddNewCourseDialog({ children, refreshData }) {
               onChange={(e) =>
                 onHandleInputChange("noOfChapters", Number(e.target.value))
               }
-              className="border rounded-md p-2 w-full mt-1 text-sm outline-none focus:ring-1 focus:ring-purple-500"
+              className="border rounded-md p-2 w-full mt-1 text-base sm:text-sm outline-none focus:ring-1 focus:ring-purple-500"
             />
           </div>
 
@@ -147,7 +148,7 @@ function AddNewCourseDialog({ children, refreshData }) {
                   onHandleInputChange("level", value)
                 }
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full text-base sm:text-sm">
                   <SelectValue placeholder="Select level" />
                 </SelectTrigger>
                 <SelectContent>
@@ -168,16 +169,18 @@ function AddNewCourseDialog({ children, refreshData }) {
               onChange={(e) =>
                 onHandleInputChange("category", e.target.value)
               }
-              className="border rounded-md p-2 w-full mt-1 text-sm outline-none focus:ring-1 focus:ring-purple-500"
+              className="border rounded-md p-2 w-full mt-1 text-base sm:text-sm outline-none focus:ring-1 focus:ring-purple-500"
             />
           </div>
 
-          <div className="mt-5 flex justify-end gap-3">
+          {/* Changed button layout to flex-col-reverse on mobile (stacked) and flex-row on larger screens */}
+          <div className="mt-5 flex flex-col-reverse sm:flex-row justify-end gap-3 w-full">
             <Button
               type="button"
               variant="outline"
               disabled={loading}
               onClick={() => setOpen(false)}
+              className="w-full sm:w-auto"
             >
               Cancel
             </Button>
@@ -185,17 +188,17 @@ function AddNewCourseDialog({ children, refreshData }) {
             <Button
               onClick={onGenerate}
               disabled={loading}
-              className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white disabled:bg-purple-400"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-purple-600 hover:bg-purple-700 text-white disabled:bg-purple-400"
             >
               {loading ? (
                 <>
                   <Loader2 className="animate-spin" size={18} />
-                  Structuring Course...
+                  Structuring...
                 </>
               ) : (
                 <>
                   <Sparkle size={18} />
-                  Generate Course
+                  Generate
                 </>
               )}
             </Button>

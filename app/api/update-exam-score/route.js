@@ -7,8 +7,8 @@ export async function POST(req) {
   try {
     const body = await req.json();
     
-    // 🔍 This will print EXACTLY what parameters are arriving in your terminal logs
-    console.log("📥 RECEIVED IN UPDATE-EXAM-SCORE API:", body);
+    // This will print EXACTLY what parameters are arriving in terminal logs
+    console.log(" RECEIVED IN UPDATE-EXAM-SCORE API:", body);
 
     const { courseId, userId, score, totalQuestions } = body;
 
@@ -43,7 +43,7 @@ export async function POST(req) {
 
     // If a tracking row wasn't present, safely insert it dynamically
     if (updatedRecord.length === 0) {
-      console.log("⚠️ No existing progress entry found. Creating fallback status record row.");
+      console.log("No existing progress entry found. Creating fallback status record row.");
       await db.insert(courseProgressTable).values({
         userId,
         courseId,
@@ -59,7 +59,7 @@ export async function POST(req) {
     });
 
   } catch (error) {
-    console.error("🔥 Score Updater Error Tracking Pipeline Failure:", error);
+    console.error("Score Updater Error Tracking Pipeline Failure:", error);
     return NextResponse.json(
       { success: false, message: "Internal update error", error: error.message },
       { status: 500 }

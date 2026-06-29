@@ -85,7 +85,7 @@ export async function POST(req) {
       } catch (geminiError) {
         attempts--;
         if ((geminiError.status === 503 || geminiError.status === 429) && attempts > 0) {
-          console.warn(`⚠️ Exam engine busy or rate-limited (${geminiError.status}). Retrying in ${currentDelay / 1000}s...`);
+          console.warn(` Exam engine busy or rate-limited (${geminiError.status}). Retrying in ${currentDelay / 1000}s...`);
           await new Promise((resolve) => setTimeout(resolve, currentDelay));
           currentDelay *= 2; // Double the wait duration for the next retry attempt
         } else {
@@ -103,7 +103,7 @@ export async function POST(req) {
 
     const parsedQuestions = JSON.parse(jsonText);
 
-    // 5. Cache the generated questions into your database
+    // 5. Cache the generated questions into database
     await db.insert(courseExamsTable).values({
       courseId: courseId,
       questions: JSON.stringify(parsedQuestions)
@@ -112,7 +112,7 @@ export async function POST(req) {
     return NextResponse.json({ success: true, questions: parsedQuestions });
 
   } catch (error) {
-    console.error("🔥 Strict Exam Builder Failure:", error);
+    console.error("Strict Exam Builder Failure:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

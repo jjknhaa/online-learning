@@ -24,12 +24,12 @@ function VideoUploadZone({ onUploadComplete }) {
 
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("upload_preset", "tutorial_preset"); // 🍏 Verified from dashboard configuration
+    formData.append("upload_preset", "tutorial_preset"); //Verified from dashboard configuration
     formData.append("resource_type", "video");
 
     try {
       const response = await axios.post(
-        `https://api.cloudinary.com/v1_1/dxeylq7g6/video/upload`, // 🍏 Verified Environment Cloud Name
+        `https://api.cloudinary.com/v1_1/dxeylq7g6/video/upload`, // Verified Environment Cloud Name
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },

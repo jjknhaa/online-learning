@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Video, Plus, Film, Loader2, User, Clock } from "lucide-react";
-import VideoUploadZone from "../_components/VideoUploadZone"; // 🍏 Safe relative import from your _components folder
+import VideoUploadZone from "../_components/VideoUploadZone"; // Safe relative import from your _components folder
 
 function TutorialsPage() {
   const [videos, setVideos] = useState([]);

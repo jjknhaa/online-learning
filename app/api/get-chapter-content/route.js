@@ -10,7 +10,7 @@ export async function POST(req) {
   try {
     const { courseId, chapterIndex, chapterName, topicDetails } = await req.json();
 
-    // Relaxed check: Only enforce courseId and chapterIndex to avoid breaking on initial client load
+    
     if (!courseId || chapterIndex === undefined) {
       return NextResponse.json({ success: false, error: "Missing mandatory payload fields: courseId or chapterIndex." }, { status: 400 });
     }
@@ -23,7 +23,7 @@ export async function POST(req) {
       .then((res) => res[0]);
 
     if (existingContent) {
-      console.log(`🤖 Content Cache Hit for Chapter ${chapterIndex}!`);
+      console.log(` Content Cache Hit for Chapter ${chapterIndex}!`);
       return NextResponse.json({ success: true, data: existingContent });
     }
 
@@ -40,7 +40,7 @@ export async function POST(req) {
       - Format your output strictly in clean Markdown format with subheadings (##, ###), bullet points, and code blocks.
     `;
 
-    // ⚡ 2.5 Flash execution track with automated backoff retries
+    //  2.5 Flash execution track with automated backoff retries
     let aiResponse;
     let attempts = 4; 
     let currentDelay = 12000; // Start with 12 seconds to clear free tier limitations safely
@@ -55,7 +55,7 @@ export async function POST(req) {
       } catch (geminiError) {
         attempts--;
         if ((geminiError.status === 503 || geminiError.status === 429) && attempts > 0) {
-          console.warn(`⚠️ Free tier limits hit (${geminiError.status}). Retrying in ${currentDelay / 1000}s...`);
+          console.warn(` Free tier limits hit (${geminiError.status}). Retrying in ${currentDelay / 1000}s...`);
           await new Promise((resolve) => setTimeout(resolve, currentDelay));
           currentDelay *= 2; 
         } else {
@@ -64,7 +64,7 @@ export async function POST(req) {
       }
     }
 
-    // FIX: Parse text out deeply using correct candidate indexing properties
+    
     const generatedMarkdownText = aiResponse.candidates?.[0]?.content?.parts?.[0]?.text || aiResponse.text;
     
     if (!generatedMarkdownText) {
@@ -80,7 +80,7 @@ export async function POST(req) {
     return NextResponse.json({ success: true, data: insertedRow[0] });
 
   } catch (error) {
-    console.error("❌ Failed to generate chapter content:", error);
+    console.error(" Failed to generate chapter content:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

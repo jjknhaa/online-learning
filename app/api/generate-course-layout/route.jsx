@@ -66,7 +66,7 @@ export async function POST(req) {
       } catch (geminiError) {
         attempts--;
         if ((geminiError.status === 503 || geminiError.status === 429) && attempts > 0) {
-          console.warn(`⚠️ Upstream engine busy (${geminiError.status}). Sleeping connection for ${currentDelay / 1000} seconds... (${attempts} remaining)`);
+          console.warn(` Upstream engine busy (${geminiError.status}). Sleeping connection for ${currentDelay / 1000} seconds... (${attempts} remaining)`);
           await new Promise((resolve) => setTimeout(resolve, currentDelay));
           currentDelay *= 2; // Increase delay length exponentially
         } else {
@@ -77,7 +77,7 @@ export async function POST(req) {
 
     console.log("Gemini responded successfully!");
     
-    // FIX: Access text deeply using the correct SDK candidate schema mapping
+    
     const jsonText = response.candidates?.[0]?.content?.parts?.[0]?.text || response.text;
     if (!jsonText) {
       throw new Error("Gemini returned an empty response string.");

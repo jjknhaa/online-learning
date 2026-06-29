@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import axios from "axios";
 import { db } from "@/config/db";
-import { usersTable } from "@/config/schema"; // 👈 FIXED: Changed userTable to usersTable
+import { usersTable } from "@/config/schema"; 
 import { like } from "drizzle-orm";
 
 export async function GET(req) {
@@ -47,20 +47,20 @@ export async function GET(req) {
       const cleanRef = executeResponse.data.payerReference;
       const txId = executeResponse.data.trxID; 
 
-      console.log(`🍏 Dynamically updating subscription status for base string matching reference user username: ${cleanRef}`);
+      console.log(` Dynamically updating subscription status for base string matching reference user username: ${cleanRef}`);
 
       // Update database profile row with premium access string
       await db
-        .update(usersTable) // 👈 FIXED: Changed userTable to usersTable
+        .update(usersTable) 
         .set({ subscriptionId: `bkash_${txId}` }) 
-        .where(like(usersTable.email, `${cleanRef}%`)); // 👈 FIXED: Changed userTable to usersTable
+        .where(like(usersTable.email, `${cleanRef}%`)); 
 
       return NextResponse.redirect(`${process.env.NEXT_PUBLIC_BASE_URL}/workspace/billing?payment=success`);
     }
 
     return NextResponse.redirect(`${process.env.NEXT_PUBLIC_BASE_URL}/workspace/billing?error=verification_failed`);
   } catch (error) {
-    console.error("🔥 Dynamic Verification Callback Error:", error.response?.data || error.message);
+    console.error(" Dynamic Verification Callback Error:", error.response?.data || error.message);
     return NextResponse.redirect(`${process.env.NEXT_PUBLIC_BASE_URL}/workspace/billing?error=fatal_error`);
   }
 }
