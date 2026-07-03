@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/config/db";
-import { courseProgressTable, coursesTable } from "@/config/schema";
-import { currentUser } from "@clerk/nextjs/server"; //Use currentUser for full profile retrieval
-import { eq, and } from "drizzle-orm";
+import { courseProgressTable, coursesTable, chapterContentTable } from "@/config/schema"; 
+import { currentUser } from "@clerk/nextjs/server"; 
+import { eq, and, sql } from "drizzle-orm";
 
 export async function GET(req) {
   try {
@@ -24,28 +24,37 @@ export async function GET(req) {
     console.log(`Fetching synchronized records for email: ${userEmail}`);
 
     // 2. Query the PostgreSQL database using Drizzle
+    // We count distinct chapterId rows from chapterContentTable matching the course
     const userCourses = await db
       .select({
         course: coursesTable,
-        progress: courseProgressTable
+        progress: courseProgressTable,
+        generatedChaptersCount: sql`count(distinct ${chapterContentTable.chapterId})`.mapWith(Number)
       })
       .from(coursesTable)
       .leftJoin(
         courseProgressTable,
         and(
           eq(courseProgressTable.courseId, coursesTable.cid),
-          eq(courseProgressTable.userId, userEmail) // Matches exam submit identification strategy
+          eq(courseProgressTable.userId, userEmail) 
         )
       )
-      .where(eq(coursesTable.userEmail, userEmail));
+      .leftJoin(
+        chapterContentTable,
+        eq(chapterContentTable.courseId, coursesTable.cid)
+      )
+      .where(eq(coursesTable.userEmail, userEmail))
+      // Grouping by primary keys ensures PostgreSQL safely runs aggregate count calculations
+      .groupBy(coursesTable.id, courseProgressTable.id);
 
     // 3. Map records to calculate completion percentages
-    const updatedCourses = userCourses.map(({ course, progress }) => {
-      const completedCount = progress?.completedChapters?.length || 0;
+    const updatedCourses = userCourses.map(({ course, progress, generatedChaptersCount }) => {
       const totalChapters = course.noOfChapters || 1;
+      const actualGenerated = generatedChaptersCount || 0;
       
+      // Calculate percentage based on actual generated chapters count
       const calculatedPercentage = Math.min(
-        Math.round((completedCount / totalChapters) * 100), 
+        Math.round((actualGenerated / totalChapters) * 100), 
         100
       );
 
@@ -53,9 +62,9 @@ export async function GET(req) {
         ...course,
         progressPercent: calculatedPercentage,
         totalQuestions: progress?.totalQuestions ?? 10,
-        // Set to null if missing so frontend card uses its fallback UI state cleanly
         examScore: progress?.examScore !== null && progress?.examScore !== undefined ? progress.examScore : null,
-        isCompleted: progress?.isCompleted ?? false
+        // Mark as completed if the progress hits 100% or flagged in DB
+        isCompleted: calculatedPercentage >= 100 || (progress?.isCompleted ?? false)
       };
     });
 

@@ -72,3 +72,11 @@ export const tutorialsTable = pgTable("tutorials", {
   uploadedBy: varchar().references(() => usersTable.email).notNull(), // Links directly to the uploading teacher
   createdAt: timestamp("created_at").defaultNow()
 });
+
+export const chatMessagesTable = pgTable("chat_messages", {
+  id: serial("id").primaryKey(),
+  senderEmail: varchar().references(() => usersTable.email).notNull(),
+  senderName: varchar().notNull(),
+  message: text().notNull(),
+  createdAt: timestamp().defaultNow(),
+});

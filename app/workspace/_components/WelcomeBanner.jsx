@@ -2,6 +2,7 @@ import React from "react";
 import { UserButton } from "@clerk/nextjs";
 
 function WelcomeBanner() {
+  
   return (
     <div className="relative p-8 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 text-white rounded-xl shadow-xl">
       

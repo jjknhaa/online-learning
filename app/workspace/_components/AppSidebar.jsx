@@ -17,8 +17,8 @@ import {
 import {
   LayoutDashboard,
   Book,
-  Compass,
-  PencilRuler,
+  LifeBuoy,      
+  MessagesSquare,
   CreditCard,
   Video,
   User,
@@ -30,8 +30,8 @@ import AddNewCourseDialog from "./AddNewCourseDialog";
 const SideBarOptions = [
   { title: "Dashboard", icon: LayoutDashboard, path: "/workspace" },
   { title: "My learning", icon: Book, path: "/workspace/my-courses" },
-  { title: "Explore courses", icon: Compass }, //, path: "/workspace/explore"
-  { title: "AI tools", icon: PencilRuler }, //, path: "/workspace/ai-tools"
+  { title: "Helpline", icon: LifeBuoy, path: "/workspace/helpline"},
+  { title: "Group Chat", icon: MessagesSquare, path: "/workspace/Group_chat" , requiresAccess: true },
   { title: "Billing", icon: CreditCard, path: "/workspace/billing" },
   { title: "Tutorials", icon: Video, path: "/workspace/tutorials", requiresAccess: true }, // Flagged feature
   { title: "Profile", icon: User, path: "/workspace/profile" },
