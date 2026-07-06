@@ -1,97 +1,72 @@
-"use client";
-import React, { useState, useEffect, useRef } from "react";
-import axios from "axios";
-import { useUser } from "@clerk/nextjs";
-import { Send } from "lucide-react";
+import React from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { MessageCircle, Phone, Mail, Clock, ExternalLink } from "lucide-react";
 
-export default function GroupChat() {
-  const { user, isLoaded } = useUser();
-  const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState("");
-  const bottomRef = useRef(null);
-
-  const fetchMessages = async () => {
-    try {
-      const res = await axios.get("/api/chat");
-      setMessages(Array.isArray(res.data) ? res.data : []);
-    } catch (err) {
-      console.error("Error fetching messages:", err);
-    }
-  };
-
-  useEffect(() => {
-    fetchMessages();
-    const interval = setInterval(fetchMessages, 3000);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), [messages]);
-
-  const sendMessage = async () => {
-    if (!input.trim() || !user) return;
-    
-    await axios.post("/api/chat", {
-      senderEmail: user.primaryEmailAddress?.emailAddress,
-      senderName: user.fullName || "Anonymous",
-      message: input,
-    });
-    setInput("");
-    fetchMessages();
-  };
-
-  if (!isLoaded) return <div className="p-10 text-center">Loading chat...</div>;
-
+export default function HelplinePage() {
   return (
-    <div className="flex flex-col h-[80vh] bg-gray-50 rounded-2xl shadow-inner border overflow-hidden">
-      <div className="p-4 bg-white border-b font-semibold text-gray-700">Group Chat</div>
-      
-      <div className="flex-1 overflow-y-auto space-y-4 p-4">
-        {messages.map((msg) => {
-          const isMe = msg.senderEmail === user?.primaryEmailAddress?.emailAddress;
-          const isTeacher = msg.role === 'Teacher';
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 md:p-8">
+      <div className="max-w-md w-full space-y-6">
+        
+        {/* Header Section */}
+        <div className="text-center space-y-2">
+          <h1 className="text-3xl font-bold text-slate-900">Need Help?</h1>
+          <p className="text-slate-500">We're here to assist you with your learning journey.</p>
+        </div>
 
-          return (
-            <div key={msg.id} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
-              {/* Teacher Priority: Teacher messages always get the premium glow */}
-              {isTeacher ? (
-                <div className={`max-w-[70%] p-3 rounded-2xl shadow-lg relative transition-all border-2 border-amber-300 
-                  bg-gradient-to-br from-amber-50 to-orange-50 text-amber-900 
-                  shadow-[0_0_15px_rgba(251,191,36,0.3)]
-                  ${isMe ? "rounded-br-none" : "rounded-bl-none"}`}>
-                  
-                  <div className="flex items-center gap-2 mb-1">
-                    <p className="text-[10px] font-bold text-amber-700">{msg.senderName}</p>
-                    <span className="bg-amber-500 text-[8px] text-white px-1.5 py-0.5 rounded-full uppercase tracking-wider font-bold animate-pulse">
-                      Teacher
-                    </span>
-                  </div>
-                  <p className="text-sm font-medium">{msg.message}</p>
-                </div>
-              ) : (
-                /* Student / Default Message */
-                <div className={`max-w-[70%] p-3 rounded-2xl shadow-sm ${isMe ? "bg-indigo-600 text-white rounded-br-none" : "bg-white text-gray-800 rounded-bl-none"}`}>
-                  {!isMe && <p className="text-[10px] font-bold text-indigo-600 mb-1">{msg.senderName}</p>}
-                  <p className="text-sm">{msg.message}</p>
-                </div>
-              )}
+        {/* Contact Card */}
+        <Card className="border-none shadow-xl bg-white/80 backdrop-blur-md rounded-3xl overflow-hidden">
+          <CardHeader className="bg-gradient-to-r from-indigo-600 to-purple-600 p-8 text-center">
+            <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
+              <MessageCircle className="w-10 h-10 text-white" />
             </div>
-          );
-        })}
-        <div ref={bottomRef} />
-      </div>
+            <CardTitle className="text-white text-2xl">Suvo Biswas</CardTitle>
+            <p className="text-indigo-100 text-sm">Instructor & Support Lead</p>
+          </CardHeader>
+          
+          <CardContent className="p-8 space-y-6">
+            <div className="space-y-4">
+              <ContactItem 
+                icon={<Phone className="w-5 h-5" />} 
+                label="Mobile & WhatsApp" 
+                value="01946504858" 
+                href="https://wa.me/8801946504858" 
+              />
+              <ContactItem 
+                icon={<Mail className="w-5 h-5" />} 
+                label="Email Support" 
+                value="suvobiswassuvo01@gmail.com" 
+                href="mailto:suvobiswassuvo01@gmail.com" 
+              />
+              <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-xl">
+                <Clock className="w-5 h-5 text-indigo-600" />
+                <div>
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Office Hours</p>
+                  <p className="text-slate-700 font-medium">9:00 AM - 9:00 PM (GMT+6)</p>
+                </div>
+              </div>
+            </div>
 
-      <div className="p-4 bg-white border-t flex gap-2">
-        <input 
-          className="flex-1 border rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-          placeholder="Type a message..."
-        />
-        <button onClick={sendMessage} className="bg-indigo-600 p-3 rounded-full text-white hover:bg-indigo-700">
-          <Send className="w-5 h-5" />
-        </button>
+            <Button className="w-full h-14 rounded-xl text-lg bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-200">
+              Contact on WhatsApp <ExternalLink className="ml-2 w-4 h-4" />
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </div>
+  );
+}
+
+function ContactItem({ icon, label, value, href }) {
+  return (
+    <a href={href} target="_blank" className="flex items-center gap-4 group cursor-pointer">
+      <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+        {icon}
+      </div>
+      <div>
+        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{label}</p>
+        <p className="text-slate-800 font-semibold">{value}</p>
+      </div>
+    </a>
   );
 }
