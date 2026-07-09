@@ -11,6 +11,13 @@ async function Workspace() {
   const user = await currentUser();
   if (!user) redirect("/");
 
+  // 🔑 ROLE-BASED REDIRECTION: Check Clerk public metadata role attributes
+  const userRole = user.publicMetadata?.role;
+  
+  if (userRole === "admin") {
+    redirect("/admin");
+  }
+
   const userEmail = user.emailAddresses[0]?.emailAddress;
 
   const initialCourses = await db
@@ -20,7 +27,7 @@ async function Workspace() {
     .orderBy(desc(coursesTable.id));
 
   return (
-    <div className="w-full max-w-7xl mx-auto p-6 md:p-10 space-y-8">
+    <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-10 space-y-6 sm:space-y-8">
       {/* Dashboard Header - The Welcome Banner is the primary focus */}
       <section className="animate-in fade-in duration-700">
         <WelcomeBanner />
@@ -28,8 +35,8 @@ async function Workspace() {
 
       {/* Main Dashboard Content */}
       <section>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-gray-800">Your Courses</h2>
+        <div className="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-800">Your Courses</h2>
         </div>
         <CourseList initialCourses={initialCourses} />
       </section>
