@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import axios from "axios";
+import { useUser } from "@clerk/nextjs"; // 👈 1. Import useUser hook
 import {
   Sidebar,
   SidebarContent,
@@ -22,7 +23,7 @@ import {
   CreditCard,
   Video,
   User,
-  Lock, // Added Lock Icon
+  Lock, 
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import AddNewCourseDialog from "./AddNewCourseDialog";
@@ -33,20 +34,25 @@ const SideBarOptions = [
   { title: "Helpline", icon: LifeBuoy, path: "/workspace/helpline"},
   { title: "Group Chat", icon: MessagesSquare, path: "/workspace/Group_chat" , requiresAccess: true },
   { title: "Billing", icon: CreditCard, path: "/workspace/billing" },
-  { title: "Tutorials", icon: Video, path: "/workspace/tutorials", requiresAccess: true }, // Flagged feature
+  { title: "Tutorials", icon: Video, path: "/workspace/tutorials", requiresAccess: true }, 
   { title: "Profile", icon: User, path: "/workspace/profile" },
 ];
 
 function AppSidebar() {
   const path = usePathname();
   const router = useRouter();
+  const { user, isLoaded } = useUser(); // 👈 2. Destructure active user authentication state
   const [hasAccess, setHasAccess] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // Fetch access rights on sidebar mount
+  // Fetch access rights on sidebar mount or when authentication changes
   useEffect(() => {
     async function checkPermissions() {
+      // 👈 3. Guard condition: Stop execution if Clerk state is still mounting
+      if (!isLoaded || !user) return;
+
       try {
+        setLoading(true);
         const response = await axios.get("/api/user/status");
         // Access is granted if they paid OR if they are a teacher
         if (response.data.isSubscriber || response.data.isTeacher) {
@@ -58,8 +64,9 @@ function AppSidebar() {
         setLoading(false);
       }
     }
+    
     checkPermissions();
-  }, [path]); // Re-verify on navigation state re-evaluations
+  }, [path, user, isLoaded]); // 👈 4. Added user and isLoaded lifecycle bindings
 
   return (
     <Sidebar>
@@ -102,7 +109,6 @@ function AppSidebar() {
                           router.push(item.path);
                         }
                       }}
-                      // Added py-3 for mobile touch targets, py-2 for desktop. Added overflow handling.
                       className={`flex items-center justify-between gap-3 text-sm px-3 py-3 sm:py-2 rounded-md transition w-full group
                         ${isActive ? "bg-purple-50 text-primary font-medium" : "hover:bg-gray-100"}
                         ${isLocked ? "opacity-60 cursor-not-allowed text-gray-400 hover:bg-transparent" : ""}`}

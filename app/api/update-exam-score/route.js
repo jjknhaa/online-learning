@@ -6,13 +6,10 @@ import { and, eq } from "drizzle-orm";
 export async function POST(req) {
   try {
     const body = await req.json();
-    
-    // This will print EXACTLY what parameters are arriving in terminal logs
     console.log(" RECEIVED IN UPDATE-EXAM-SCORE API:", body);
 
-    const { courseId, userId, score, totalQuestions } = body;
+    const { courseId, userId, score, totalQuestions, examReview } = body; // 👈 Extract review
 
-    // Softened fallback check to pinpoint the missing key
     if (!courseId || !userId) {
       return NextResponse.json(
         { 
@@ -30,6 +27,7 @@ export async function POST(req) {
       .set({
         examScore: score,
         totalQuestions: totalQuestions || 10,
+        examReview: examReview || [], // 👈 Update column data
         isCompleted: true,
         updatedAt: new Date()
       })
@@ -49,6 +47,7 @@ export async function POST(req) {
         courseId,
         examScore: score,
         totalQuestions: totalQuestions || 10,
+        examReview: examReview || [], // 👈 Save column data on fallback insert
         isCompleted: true,
       });
     }

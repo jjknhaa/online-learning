@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import axios from 'axios';
 import { useUser } from '@clerk/nextjs'; 
-import { Loader2, CheckCircle2, AlertTriangle, ArrowRight, Award, RefreshCw } from 'lucide-react';
+import { Loader2, CheckCircle2, AlertTriangle, ArrowRight, Award, RefreshCw, XCircle } from 'lucide-react';
 
 function CourseExamPage() {
   const { courseId } = useParams();
@@ -17,6 +17,7 @@ function CourseExamPage() {
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [examFinished, setExamFinished] = useState(false);
   const [finalScore, setFinalScore] = useState(0);
+  const [reviewList, setReviewList] = useState([]); // 👈 Tracks review breakdown metrics locally
 
   useEffect(() => {
     if (courseId) {
@@ -72,10 +73,21 @@ function CourseExamPage() {
     setSubmitting(true);
     try {
       let correctCount = 0;
-      questions.forEach((q) => {
-        if (selectedAnswers[q.questionId] === q.correctAnswer) {
-          correctCount++;
-        }
+      
+      // Map out exact structural evaluation data array
+      const generatedReview = questions.map((q) => {
+        const selected = selectedAnswers[q.questionId] || "Skipped";
+        const isCorrect = selected === q.correctAnswer;
+        
+        if (isCorrect) correctCount++;
+
+        return {
+          questionText: q.questionText,
+          options: q.options || [],
+          selectedAnswer: selected,
+          correctAnswer: q.correctAnswer,
+          isCorrect: isCorrect
+        };
       });
 
       const userIdentifier = user?.primaryEmailAddress?.emailAddress;
@@ -89,11 +101,13 @@ function CourseExamPage() {
         courseId: courseId,
         userId: userIdentifier, 
         score: correctCount,
-        totalQuestions: questions.length
+        totalQuestions: questions.length,
+        examReview: generatedReview // 👈 Sent down directly to backend update routing
       });
 
       if (response.data?.success) {
         setFinalScore(correctCount);
+        setReviewList(generatedReview); // Save state to show on the finish screen
         setExamFinished(true);
       }
     } catch (error) {
@@ -132,22 +146,57 @@ function CourseExamPage() {
   if (examFinished) {
     const passed = finalScore >= 5;
     return (
-      <div className="min-h-screen bg-gray-50/30 flex items-center justify-center p-4 sm:p-6">
-        <div className="max-w-md w-full bg-white border border-gray-100 rounded-2xl shadow-md p-5 sm:p-8 text-center flex flex-col items-center">
+      <div className="min-h-screen bg-gray-50/30 flex items-center justify-center p-4 sm:p-12">
+        <div className="max-w-2xl w-full bg-white border border-gray-100 rounded-2xl shadow-md p-5 sm:p-8 flex flex-col items-center">
           <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center ${passed ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'} mb-4`}>
             <Award size={32} className="sm:w-[36px] sm:h-[36px]" />
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Exam Complete!</h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">Based directly on your generated module materials:</p>
           
-          <div className="my-4 sm:my-6 px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 border border-gray-100/80 rounded-xl w-full">
+          <div className="my-4 sm:my-6 px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 border border-gray-100/80 rounded-xl w-full text-center">
             <span className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest">Final Score</span>
             <h2 className="text-3xl sm:text-4xl font-black text-gray-800 mt-1">
-              {finalScore} <span className="text-lg sm:text-xl text-gray-400 font-medium">/ 10</span>
+              {finalScore} <span className="text-lg sm:text-xl text-gray-400 font-medium">/ {questions.length}</span>
             </h2>
             <p className={`text-[11px] sm:text-xs font-semibold mt-2 ${passed ? 'text-emerald-600' : 'text-amber-600'}`}>
               {passed ? "🎉 Dynamic Track Successfully Verified!" : "⚠️ Review your material and try again to score 50% or above."}
             </p>
+          </div>
+
+          {/* 📝 NEW: Visual Error Correction & Answer Breakdown Breakdown Panel */}
+          <div className="w-full text-left space-y-4 mb-6 max-h-[400px] overflow-y-auto pr-1">
+            <h3 className="text-sm font-bold text-gray-700 tracking-wide uppercase">Question Review & Explanations:</h3>
+            {reviewList.map((item, idx) => (
+              <div 
+                key={idx} 
+                className={`p-4 rounded-xl border transition-all ${
+                  item.isCorrect ? "bg-emerald-50/40 border-emerald-100" : "bg-rose-50/40 border-rose-100"
+                }`}
+              >
+                <div className="flex gap-2 items-start">
+                  {item.isCorrect ? (
+                    <CheckCircle2 className="text-emerald-600 shrink-0 mt-0.5" size={16} />
+                  ) : (
+                    <XCircle className="text-rose-500 shrink-0 mt-0.5" size={16} />
+                  )}
+                  <p className="text-xs sm:text-sm font-semibold text-gray-800 leading-snug">
+                    {idx + 1}. {item.questionText}
+                  </p>
+                </div>
+                
+                <div className="mt-2.5 ml-6 space-y-1 text-xs">
+                  <p className={item.isCorrect ? "text-emerald-700 font-medium" : "text-rose-700 font-medium"}>
+                    Your Choice: <span className="font-bold">{item.selectedAnswer}</span>
+                  </p>
+                  {!item.isCorrect && (
+                    <p className="text-gray-600 font-medium">
+                      Correct Target Answer: <span className="text-emerald-600 font-bold">{item.correctAnswer}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
 
           <button 
@@ -169,7 +218,6 @@ function CourseExamPage() {
     <div className="min-h-screen bg-gray-50/40 py-4 sm:py-12 px-3 sm:px-4">
       <div className="max-w-2xl mx-auto bg-white border border-gray-100 rounded-2xl shadow-xs overflow-hidden">
         
-        {/* 📱 Header Panel: Vertical stack layout on mobile screens */}
         <div className="bg-purple-600 px-4 py-4 sm:px-6 text-white flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
           <div>
             <h2 className="font-bold text-sm sm:text-base leading-tight">Course Content Examination</h2>
@@ -210,7 +258,6 @@ function CourseExamPage() {
           </div>
         </div>
 
-        {/* 📱 Footer Navigation Area spacing adjustment */}
         <div className="px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 border-t border-gray-100 flex justify-between items-center gap-2">
           <button
             disabled={currentQuestionIndex === 0 || submitting}

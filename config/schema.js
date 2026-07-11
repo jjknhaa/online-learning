@@ -47,12 +47,14 @@ export const courseProgressTable = pgTable("course_progress", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull(),       // Clerk User ID
   courseId: varchar("course_id").notNull(),   // The unique course CID
-  completedChapters: json("completed_chapters").default([]), // Array of indices: [0, 1, 2]
+  completedChapters: json("completed_chapters").default([]), 
   isCompleted: boolean("is_completed").default(false),
-  examScore: integer("exam_score").default(-1), // -1 means exam not taken yet
+  examScore: integer("exam_score").default(-1), 
   totalQuestions: integer("total_questions").default(10),
+  examReview: json("exam_review").default([]), // 👈 ADD THIS COLUMN TO STORE USER MISTAKES
   updatedAt: timestamp("updated-at").defaultNow(),
 });
+
 
 // 5. Course Exams Table
 export const courseExamsTable = pgTable("course_exams", {
