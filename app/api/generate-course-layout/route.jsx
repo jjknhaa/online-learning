@@ -36,15 +36,32 @@ export async function POST(req) {
     console.log("Form data parsed correctly:", formData);
 
     // 3. Setup Gemini Text prompt
+    // 3. Setup Gemini Text prompt with explicit structure rules (Category removed from prompt text)
     const dynamicPrompt = `
-      Create a comprehensive course curriculum based on these parameters:
-      Title: ${formData.name}
-      Description: ${formData.description || 'Not provided'}
-      Chapters: ${formData.noOfChapters}
-      Level: ${formData.level}
-      Categories: ${formData.category}
+      You are an expert curriculum architect. Create a highly accurate, structured course outline matching these parameters exactly:
+      Course Title: ${formData.name}
+      Course Description: ${formData.description || 'Not provided'}
+      Total Chapters Count: ${formData.noOfChapters}
+      Difficulty Level: ${formData.level}
 
-      Return strictly a valid JSON object string with keys: "courseTitle", "description", and an array of "chapters".
+      CRITICAL CONTENT RULE:
+      Every single entry in the chapters array must directly align with the Course Title and Course Description provided above. Do not infer unrelated contextual domains outside of the primary title.
+
+      Return strictly a valid JSON object string matching this exact structure:
+      {
+        "courseTitle": "Exact Course Title",
+        "description": "Comprehensive course description.",
+        "chapters": [
+          {
+            "chapterIndex": 0,
+            "chapterName": "Title of the first chapter relative to the course theme",
+            "topicDetails": [
+              "Detailed subtopic bullet 1 explaining what to cover",
+              "Detailed subtopic bullet 2 explaining what to cover"
+            ]
+          }
+        ]
+      }
     `;
 
     console.log("Sending prompt to Gemini... Please hold...");

@@ -65,7 +65,7 @@ export async function POST(req) {
       =========================================
 
       CRITICAL RELEVANCE RULE:
-      Generate exactly 10 multiple-choice questions (MCQs) strictly sourced from the provided material above.
+      Generate exactly 20 multiple-choice questions (MCQs) strictly sourced from the provided material above.
 
       Return strictly a valid JSON array matching this template structure (do not enclose in markdown blocks, just return the raw array string):
       [

@@ -30,16 +30,18 @@ export async function POST(req) {
     const fallbackChapterName = chapterName || `Chapter ${Number(chapterIndex) + 1}`;
     console.log(`✨ Cache Miss. Requesting Gemini 2.5 to generate material for: ${fallbackChapterName}`);
 
+    // 3. Setup the strict prompt enforcing deep alignment with topic domain bounds
     const prompt = `
       You are an expert tutor. Write a comprehensive, highly detailed textbook-style guide for the following chapter: "${fallbackChapterName}".
-      Focus intensely on teaching these subtopics and completely breaking down any concepts or answers:
+      Focus intensely on teaching these specific subtopics and completely breaking down any concepts, definitions, rules, or core structures:
       ${topicDetails ? JSON.stringify(topicDetails) : 'General curriculum objectives for this chapter segment.'}
 
-      CRITICAL REQUIREMENTS:
-      - Provide full explanations, complete clear answers, detailed examples, and fully written functional code blocks.
-      - Format your output strictly in clean Markdown format with subheadings (##, ###), bullet points, and code blocks.
+      CRITICAL CONTEXTUAL DOMAIN RULES:
+      1. STRICT FOCUS: Stick 100% to the subject domain requested. Do NOT stray into programming concepts or generic computer code unless the topic explicitly requests computer science or programming languages.
+      2. FOR TEXT/GRAMMAR TOPICS (e.g., Language, Literature, General Knowledge): Provide complete tables, multiple illustrative usage examples, definitions, and contextual practice sentences.
+      3. FOR PROGRAMMING/TECH TOPICS ONLY: Provide fully written, clean, functional code blocks alongside structural implementation descriptions.
+      4. VISUAL STRUCTURE: Format your output strictly in clean Markdown format with semantic subheadings (##, ###), clean bullet points, bold emphasis, and structured definition breakdowns. Avoid generic boilerplate summaries.
     `;
-
     //  2.5 Flash execution track with automated backoff retries
     let aiResponse;
     let attempts = 4; 

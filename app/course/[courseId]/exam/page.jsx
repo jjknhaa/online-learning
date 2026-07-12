@@ -5,6 +5,17 @@ import axios from 'axios';
 import { useUser } from '@clerk/nextjs'; 
 import { Loader2, CheckCircle2, AlertTriangle, ArrowRight, Award, RefreshCw, XCircle } from 'lucide-react';
 
+// Fisher-Yates Immutable Shuffling Utility Block
+const shuffleOptionsArray = (array) => {
+  if (!array || !Array.isArray(array)) return [];
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+};
+
 function CourseExamPage() {
   const { courseId } = useParams();
   const router = useRouter();
@@ -17,7 +28,7 @@ function CourseExamPage() {
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [examFinished, setExamFinished] = useState(false);
   const [finalScore, setFinalScore] = useState(0);
-  const [reviewList, setReviewList] = useState([]); // 👈 Tracks review breakdown metrics locally
+  const [reviewList, setReviewList] = useState([]); 
 
   useEffect(() => {
     if (courseId) {
@@ -36,7 +47,15 @@ function CourseExamPage() {
       });
 
       if (examResponse.data?.success) {
-        setQuestions(examResponse.data.questions || []);
+        const incomingQuestions = examResponse.data.questions || [];
+        
+        // ✨ DYNAMIC SHUFFLE LAYER: Shuffles options completely clean every single visit
+        const thoroughlyShuffledQuestions = incomingQuestions.map((q) => ({
+          ...q,
+          options: shuffleOptionsArray(q.options)
+        }));
+
+        setQuestions(thoroughlyShuffledQuestions);
       } else {
         throw new Error("Backend response marked success as false");
       }
@@ -74,7 +93,6 @@ function CourseExamPage() {
     try {
       let correctCount = 0;
       
-      // Map out exact structural evaluation data array
       const generatedReview = questions.map((q) => {
         const selected = selectedAnswers[q.questionId] || "Skipped";
         const isCorrect = selected === q.correctAnswer;
@@ -102,12 +120,12 @@ function CourseExamPage() {
         userId: userIdentifier, 
         score: correctCount,
         totalQuestions: questions.length,
-        examReview: generatedReview // 👈 Sent down directly to backend update routing
+        examReview: generatedReview 
       });
 
       if (response.data?.success) {
         setFinalScore(correctCount);
-        setReviewList(generatedReview); // Save state to show on the finish screen
+        setReviewList(generatedReview); 
         setExamFinished(true);
       }
     } catch (error) {
@@ -144,7 +162,9 @@ function CourseExamPage() {
   }
 
   if (examFinished) {
-    const passed = finalScore >= 5;
+    const passingThreshold = Math.ceil(questions.length / 2);
+    const passed = finalScore >= passingThreshold;
+
     return (
       <div className="min-h-screen bg-gray-50/30 flex items-center justify-center p-4 sm:p-12">
         <div className="max-w-2xl w-full bg-white border border-gray-100 rounded-2xl shadow-md p-5 sm:p-8 flex flex-col items-center">
@@ -160,11 +180,10 @@ function CourseExamPage() {
               {finalScore} <span className="text-lg sm:text-xl text-gray-400 font-medium">/ {questions.length}</span>
             </h2>
             <p className={`text-[11px] sm:text-xs font-semibold mt-2 ${passed ? 'text-emerald-600' : 'text-amber-600'}`}>
-              {passed ? "🎉 Dynamic Track Successfully Verified!" : "⚠️ Review your material and try again to score 50% or above."}
+              {passed ? "🎉 Dynamic Track Successfully Verified!" : `⚠️ Review your material and try again to score ${passingThreshold} or above.`}
             </p>
           </div>
 
-          {/* 📝 NEW: Visual Error Correction & Answer Breakdown Breakdown Panel */}
           <div className="w-full text-left space-y-4 mb-6 max-h-[400px] overflow-y-auto pr-1">
             <h3 className="text-sm font-bold text-gray-700 tracking-wide uppercase">Question Review & Explanations:</h3>
             {reviewList.map((item, idx) => (
