@@ -81,12 +81,12 @@ export async function POST(req) {
     // 4. Generate content using Gemini 2.5 Flash with backoff retries & JSON enforcement
     let aiResponse;
     let attempts = 4; 
-    let currentDelay = 4000; // 4 seconds start delay is fine for general standard quotas
+    let currentDelay = 4000;
 
     while (attempts > 0) {
       try {
         aiResponse = await ai.models.generateContent({
-          model: "gemini-2.5-flash", 
+          model: "gemini-3.6-flash", // এখানে সঠিক মডেল সিলেক্ট করা হলো
           config: { responseMimeType: "application/json" }, 
           contents: prompt,
         });
@@ -127,7 +127,7 @@ export async function POST(req) {
     // 5. Cache the generated questions into database
     await db.insert(courseExamsTable).values({
       courseId: courseId,
-      questions: parsedQuestions // Let Drizzle handle JSON structures automatically or map natively
+      questions: parsedQuestions
     });
 
     return NextResponse.json({ success: true, questions: parsedQuestions });

@@ -36,7 +36,6 @@ export async function POST(req) {
     console.log("Form data parsed correctly:", formData);
 
     // 3. Setup Gemini Text prompt
-    // 3. Setup Gemini Text prompt with explicit structure rules (Category removed from prompt text)
     const dynamicPrompt = `
       You are an expert curriculum architect. Create a highly accurate, structured course outline matching these parameters exactly:
       Course Title: ${formData.name}
@@ -69,23 +68,23 @@ export async function POST(req) {
     // 4. Fire Gemini call with correct SDK layout & automatic backoff retries
     let response;
     let attempts = 4;
-    let currentDelay = 12000; // 12 seconds delay to back off properly from 429 errors
+    let currentDelay = 12000;
 
     while (attempts > 0) {
       try {
         const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
         response = await ai.models.generateContent({
-          model: 'gemini-2.5-flash', 
+          model: 'gemini-3.6-flash', // সঠিক মডেল আপডেট করা হলো
           config: { responseMimeType: 'application/json' },
           contents: [{ role: 'user', parts: [{ text: dynamicPrompt }] }],
         });
-        break; // Success! Break out of the loop safely
+        break; // Success!
       } catch (geminiError) {
         attempts--;
         if ((geminiError.status === 503 || geminiError.status === 429) && attempts > 0) {
           console.warn(` Upstream engine busy (${geminiError.status}). Sleeping connection for ${currentDelay / 1000} seconds... (${attempts} remaining)`);
           await new Promise((resolve) => setTimeout(resolve, currentDelay));
-          currentDelay *= 2; // Increase delay length exponentially
+          currentDelay *= 2;
         } else {
           throw geminiError; 
         }
@@ -93,7 +92,6 @@ export async function POST(req) {
     }
 
     console.log("Gemini responded successfully!");
-    
     
     const jsonText = response.candidates?.[0]?.content?.parts?.[0]?.text || response.text;
     if (!jsonText) {

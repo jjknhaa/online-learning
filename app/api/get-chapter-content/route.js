@@ -10,7 +10,6 @@ export async function POST(req) {
   try {
     const { courseId, chapterIndex, chapterName, topicDetails } = await req.json();
 
-    
     if (!courseId || chapterIndex === undefined) {
       return NextResponse.json({ success: false, error: "Missing mandatory payload fields: courseId or chapterIndex." }, { status: 400 });
     }
@@ -28,7 +27,7 @@ export async function POST(req) {
     }
 
     const fallbackChapterName = chapterName || `Chapter ${Number(chapterIndex) + 1}`;
-    console.log(`✨ Cache Miss. Requesting Gemini 2.5 to generate material for: ${fallbackChapterName}`);
+    console.log(`✨ Cache Miss. Requesting Gemini to generate material for: ${fallbackChapterName}`);
 
     // 3. Setup the strict prompt enforcing deep alignment with topic domain bounds
     const prompt = `
@@ -42,15 +41,16 @@ export async function POST(req) {
       3. FOR PROGRAMMING/TECH TOPICS ONLY: Provide fully written, clean, functional code blocks alongside structural implementation descriptions.
       4. VISUAL STRUCTURE: Format your output strictly in clean Markdown format with semantic subheadings (##, ###), clean bullet points, bold emphasis, and structured definition breakdowns. Avoid generic boilerplate summaries.
     `;
-    //  2.5 Flash execution track with automated backoff retries
+
+    // Automated backoff retries track
     let aiResponse;
     let attempts = 4; 
-    let currentDelay = 12000; // Start with 12 seconds to clear free tier limitations safely
+    let currentDelay = 12000;
 
     while (attempts > 0) {
       try {
         aiResponse = await ai.models.generateContent({
-          model: "gemini-2.5-flash", 
+          model: "gemini-3.6-flash", // gemini-3.6-flash ব্যবহার করা হলো
           contents: prompt,
         });
         break; 
@@ -66,7 +66,6 @@ export async function POST(req) {
       }
     }
 
-    
     const generatedMarkdownText = aiResponse.candidates?.[0]?.content?.parts?.[0]?.text || aiResponse.text;
     
     if (!generatedMarkdownText) {
